@@ -51,7 +51,9 @@ def test_pipeline_transform_matches_the_snapshot_image_processor():
     pytest.importorskip("torchvision")
     import numpy as np
 
-    processor = transformers.ConvNextImageProcessor.from_pretrained(str(SNAPSHOT))
+    # transformers 5 loads ConvNextImageProcessor on the torchvision tensor backend; the PIL backend is the
+    # resize the checkpoint was published with and the one eval_transform reproduces on a PIL image.
+    processor = transformers.ConvNextImageProcessorPil.from_pretrained(str(SNAPSHOT))
     for size in ((300, 420), (224, 224), (500, 260)):
         image = Image.fromarray(np.random.default_rng(size[0]).integers(0, 256, (*size, 3), dtype=np.uint8))
         expected = processor(image, return_tensors="pt")["pixel_values"][0]
